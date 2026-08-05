@@ -1,4 +1,5 @@
 engine\GameEngine.class
+engine\PromptBuilder.class
 ui\StoryArea.class
 app\MainWindow.class
 config\Config.class

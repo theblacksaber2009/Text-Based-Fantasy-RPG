@@ -1,19 +1,17 @@
 package engine;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 
 import config.Config;
@@ -23,15 +21,14 @@ import config.Config;
  *
  * <p>All networking and API-specific JSON handling is isolated inside this
  * class; no other class knows anything about the NVIDIA API. Configuration
- * (model, temperature, max tokens, API key) comes from {@link Config}, and the
- * Dungeon Master system prompt is loaded from
- * {@code /prompts/system_prompt.txt} so it can be edited without touching
- * Java code.</p>
+ * (model, temperature, max tokens, API key) comes from {@link Config}.</p>
+ *
+ * <p>Prompt construction lives in {@link PromptBuilder}: the caller passes the
+ * complete prompt string to {@link #send(String)}.</p>
  */
 public final class AIClient {
 
     private static final String ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
-    private static final String SYSTEM_PROMPT_FILE = "/prompts/system_prompt.txt";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(15);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(60);
 
@@ -41,14 +38,12 @@ public final class AIClient {
     private final String model;
     private final double temperature;
     private final int maxTokens;
-    private final String systemPrompt;
 
     /**
      * Creates a client, reading all settings (API key, model, temperature,
-     * max tokens) from {@link Config} and the system prompt from
-     * {@code /prompts/system_prompt.txt}.
+     * max tokens) from {@link Config}.
      *
-     * @throws IllegalStateException if no API key or system prompt is available
+     * @throws IllegalStateException if no API key is configured
      */
     public AIClient() {
         Config config = Config.getInstance();
@@ -56,7 +51,6 @@ public final class AIClient {
         this.model = config.model();
         this.temperature = config.temperature();
         this.maxTokens = config.maxTokens();
-        this.systemPrompt = loadSystemPrompt();
         this.client = newClient();
     }
 
@@ -83,19 +77,18 @@ public final class AIClient {
         this.model = Objects.requireNonNull(model, "model");
         this.temperature = config.temperature();
         this.maxTokens = config.maxTokens();
-        this.systemPrompt = loadSystemPrompt();
         this.client = newClient();
     }
 
     /**
-     * Sends a single chat completion request consisting of the loaded system
-     * prompt plus the given user prompt, and returns only the assistant's
-     * reply.
+     * Sends a single chat completion request containing the given complete
+     * prompt (as built by {@link PromptBuilder}) and returns only the
+     * assistant's reply.
      *
      * <p>Errors are reported by throwing {@link AIClientException}; the caller
      * decides how to surface them to the user.</p>
      *
-     * @param prompt the user prompt to send
+     * @param prompt the complete prompt to send
      * @return the assistant's message content
      * @throws AIClientException if the request fails or the response is invalid
      */
@@ -127,18 +120,18 @@ public final class AIClient {
     }
 
     /**
-     * Builds the chat completion HTTP request for the given user prompt.
+     * Builds the chat completion HTTP request for the given prompt.
      *
-     * <p>If future prompts need structured output, the request can opt into it
-     * here (for example with a {@code response_format} field) without changing
-     * any other class.</p>
+     * <p>If a future prompt requests structured output, this request can opt
+     * into it (for example with a {@code response_format} field) without
+     * changing any other class.</p>
      */
     private HttpRequest buildRequest(String prompt) {
         JsonObject root = new JsonObject();
         root.addProperty("model", model);
         root.addProperty("temperature", temperature);
         root.addProperty("max_tokens", maxTokens);
-        root.add("messages", buildMessages(prompt));
+        root.add("messages", userMessage(prompt));
 
         return HttpRequest.newBuilder(URI.create(ENDPOINT))
                 .timeout(REQUEST_TIMEOUT)
@@ -149,22 +142,14 @@ public final class AIClient {
                 .build();
     }
 
-    /**
-     * Builds the conversation messages: the loaded system prompt followed by
-     * the player's message.
-     */
-    private JsonArray buildMessages(String prompt) {
-        JsonArray messages = new JsonArray();
-        messages.add(message("system", systemPrompt));
-        messages.add(message("user", prompt));
-        return messages;
-    }
-
-    private static JsonObject message(String role, String content) {
+    private static JsonArray userMessage(String prompt) {
         JsonObject message = new JsonObject();
-        message.addProperty("role", role);
-        message.addProperty("content", content);
-        return message;
+        message.addProperty("role", "user");
+        message.addProperty("content", prompt);
+
+        JsonArray messages = new JsonArray();
+        messages.add(message);
+        return messages;
     }
 
     /**
@@ -193,23 +178,6 @@ public final class AIClient {
             throw e;
         } catch (Exception e) {
             throw new AIClientException("Unexpected response: " + truncate(responseBody, 200), e);
-        }
-    }
-
-    /**
-     * Loads the Dungeon Master system prompt from the classpath.
-     *
-     * @return the system prompt text
-     * @throws IllegalStateException if the resource is missing or unreadable
-     */
-    private static String loadSystemPrompt() {
-        try (InputStream in = AIClient.class.getResourceAsStream(SYSTEM_PROMPT_FILE)) {
-            if (in == null) {
-                throw new IllegalStateException("Missing system prompt resource: " + SYSTEM_PROMPT_FILE);
-            }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to read system prompt: " + SYSTEM_PROMPT_FILE, e);
         }
     }
 
