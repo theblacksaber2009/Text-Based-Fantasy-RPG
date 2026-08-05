@@ -2,6 +2,7 @@ package app;
 
 import engine.GameEngine;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -53,7 +54,7 @@ public final class MainWindow {
      * @param stage the stage to show the window on
      */
     public void show(Stage stage) {
-        stage.setTitle("AI Dungeon");
+        stage.setTitle("AI RPG");
         stage.setScene(createScene());
         refreshStory();
         stage.show();
@@ -77,7 +78,7 @@ public final class MainWindow {
      * Builds the title banner at the top of the window.
      */
     private VBox createBanner() {
-        Label title = new Label("\u2694 AI DUNGEON");
+        Label title = new Label("\u2694 AI RPG");
         title.getStyleClass().add("banner-title");
 
         Label subtitle = new Label("A fantasy text adventure");
@@ -142,6 +143,7 @@ public final class MainWindow {
         HBox.setHgrow(inputField, Priority.ALWAYS);
 
         HBox bar = new HBox(10, inputField, sendButton);
+        bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("input-bar");
         return bar;
     }

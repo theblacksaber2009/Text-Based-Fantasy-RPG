@@ -1,5 +1,5 @@
 /* ============================================================
-   AI Dungeon - dark fantasy / medieval RPG theme
+   AI RPG - dark fantasy / medieval RPG theme
    ============================================================ */
 
 .root {
@@ -163,6 +163,7 @@
 .story-input {
     -fx-background-color: #241c12;
     -fx-background-radius: 18;
+    -fx-background-insets: 0;
     -fx-border-color: #6b5b2e;
     -fx-border-radius: 18;
     -fx-border-width: 1.5;
@@ -170,6 +171,7 @@
     -fx-prompt-text-fill: #8a7a55;
     -fx-font-size: 14px;
     -fx-padding: 8 14 8 14;
+    -fx-pref-height: 40px;
     -fx-focus-color: #d9b64a;
     -fx-faint-focus-color: transparent;
 }
@@ -179,6 +181,7 @@
 .send-button {
     -fx-background-color: linear-gradient(to bottom, #c9a53f, #8f6f1f);
     -fx-background-radius: 18;
+    -fx-background-insets: 0;
     -fx-border-color: #d9b64a;
     -fx-border-radius: 18;
     -fx-border-width: 1;
@@ -187,6 +190,7 @@
     -fx-font-size: 14px;
     -fx-cursor: hand;
     -fx-padding: 8 24 8 24;
+    -fx-pref-height: 40px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 6, 0.2, 0, 2);
 }
 

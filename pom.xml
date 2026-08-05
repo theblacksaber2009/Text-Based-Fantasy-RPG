@@ -5,12 +5,12 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.aidungeon</groupId>
-    <artifactId>ai-dungeon</artifactId>
+    <groupId>com.airpg</groupId>
+    <artifactId>ai-rpg</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>AI Dungeon</name>
+    <name>AI RPG</name>
     <description>A JavaFX adventure game with a planned AI-driven story engine.</description>
 
     <properties>
