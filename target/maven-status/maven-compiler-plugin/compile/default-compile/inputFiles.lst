@@ -3,6 +3,9 @@ C:\Users\anaki\Documents\AI-RPG\src\main\java\app\MainWindow.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\config\Config.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIClient.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIClientException.java
+C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIResponse.java
+C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIResponseParser.java
+C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\GameChanges.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\GameEngine.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\PromptBuilder.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\SaveManager.java
