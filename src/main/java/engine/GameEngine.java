@@ -30,7 +30,7 @@ public final class GameEngine {
      */
     public GameEngine(GameState state) {
         this.state = state;
-        OPENING_NARRATIVE.forEach(state.getStoryLog()::add);
+        OPENING_NARRATIVE.forEach(state::addStoryLine);
     }
 
     /**
@@ -47,7 +47,7 @@ public final class GameEngine {
         }
 
         String action = input.strip();
-        state.getStoryLog().add("> " + action);
+        state.addStoryLine("> " + action);
 
         placeholderReply(action);
     }
@@ -60,7 +60,7 @@ public final class GameEngine {
     private void placeholderReply(String action) {
         String who = state.getPlayer().getName();
         String location = state.getPlayer().getLocation();
-        state.getStoryLog().add(who + " attempts: \"" + action + "\" in " + location + ".");
+        state.addStoryLine(who + " attempts: \"" + action + "\" in " + location + ".");
     }
 
     /**

@@ -114,8 +114,13 @@
 }
 
 .parchment-list .list-cell:selected {
-    -fx-background-color: #8a743f;
-    -fx-text-fill: #f5ecd7;
+    -fx-background-color: #5c4a28;
+    -fx-text-fill: #fdf6e3;
+}
+
+.parchment-list .list-cell:selected:filled:hover {
+    -fx-background-color: #4a3b20;
+    -fx-text-fill: #fdf6e3;
 }
 
 /* ---------- Story area ---------- */

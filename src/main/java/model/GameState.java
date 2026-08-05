@@ -16,6 +16,13 @@ public final class GameState {
     private final ObservableList<String> storyLog = FXCollections.observableArrayList();
 
     /**
+     * Creates a new game state with a default starting player.
+     */
+    public GameState() {
+        this(new Player("Adventurer"));
+    }
+
+    /**
      * Creates a new game state for the given player.
      *
      * @param player the player character
@@ -35,5 +42,14 @@ public final class GameState {
      */
     public ObservableList<String> getStoryLog() {
         return storyLog;
+    }
+
+    /**
+     * Appends a single line to the story history.
+     *
+     * @param line the line of narrative to append
+     */
+    public void addStoryLine(String line) {
+        storyLog.add(line);
     }
 }

@@ -16,7 +16,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import model.GameState;
-import model.Player;
 import ui.StatusBar;
 import ui.StoryArea;
 
@@ -41,11 +40,10 @@ public final class MainWindow {
     private final Button sendButton = new Button("Send");
 
     /**
-     * Creates the main window with a fresh player and game state.
+     * Creates the main window with a fresh game state and engine.
      */
     public MainWindow() {
-        Player player = new Player("Adventurer");
-        engine = new GameEngine(new GameState(player));
+        engine = new GameEngine(new GameState());
     }
 
     /**

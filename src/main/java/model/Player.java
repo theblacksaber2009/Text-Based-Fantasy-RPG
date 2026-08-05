@@ -26,7 +26,8 @@ public final class Player {
     private final ObservableList<String> quests = FXCollections.observableArrayList();
 
     /**
-     * Creates a player with the given name and default starting stats.
+     * Creates a player with the given name, default starting stats, and a
+     * small starter inventory and quest.
      *
      * @param name the player's name
      */
@@ -36,6 +37,8 @@ public final class Player {
         this.health.set(100);
         this.gold.set(50);
         this.location.set("The Village Square");
+        this.inventory.addAll("Rusty Sword", "Leather Satchel", "Torch");
+        this.quests.add("Find the lost shrine");
     }
 
     public String getName() {
