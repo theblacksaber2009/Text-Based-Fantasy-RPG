@@ -1,0 +1,7 @@
+engine\GameEngine.class
+ui\StatusBar.class
+ui\StoryArea.class
+app\MainWindow.class
+app\Main.class
+model\GameState.class
+model\Player.class
