@@ -1,8 +1,11 @@
 engine\GameEngine.class
-ui\StatusBar.class
 ui\StoryArea.class
 app\MainWindow.class
+config\Config.class
 app\Main.class
 model\GameState.class
+ui\StatusBar.class
 model\Player.class
+engine\AIClient.class
+engine\AIClientException.class
 engine\SaveManager.class
