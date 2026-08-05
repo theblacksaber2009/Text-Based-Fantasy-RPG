@@ -34,6 +34,17 @@
     -fx-text-fill: #b8a478;
 }
 
+.banner-actions {
+    -fx-alignment: center-right;
+    -fx-spacing: 8;
+}
+
+.banner-actions .banner-button {
+    -fx-padding: 4 16 4 16;
+    -fx-pref-height: 34px;
+    -fx-font-size: 13px;
+}
+
 /* ---------- Generic panels ---------- */
 
 .panel {

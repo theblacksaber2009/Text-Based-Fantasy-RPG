@@ -5,3 +5,4 @@ app\MainWindow.class
 app\Main.class
 model\GameState.class
 model\Player.class
+engine\SaveManager.class

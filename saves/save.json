@@ -1,0 +1,22 @@
+{
+  "player": {
+    "name": "Adventurer",
+    "health": 100,
+    "maxHealth": 100,
+    "gold": 50,
+    "location": "The Village Square",
+    "inventory": [
+      "Rusty Sword",
+      "Leather Satchel",
+      "Torch"
+    ],
+    "quests": [
+      "Find the lost shrine"
+    ]
+  },
+  "storyLog": [
+    "You wake to the smell of woodsmoke. The innkeeper nods as you rise.",
+    "Outside, the Village Square bustles with the morning market.",
+    "Type an action below and press Send to begin your adventure."
+  ]
+}

@@ -1,15 +1,21 @@
 package app;
 
+import java.io.IOException;
+import java.nio.file.Path;
+
 import engine.GameEngine;
+import engine.SaveManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -31,13 +37,17 @@ import ui.StoryArea;
 public final class MainWindow {
 
     private static final Insets SIDE_PADDING = new Insets(12);
+    private static final String DEFAULT_SAVE = "save.json";
 
     private final GameEngine engine;
+    private final SaveManager saveManager = new SaveManager();
     private final StoryArea storyArea = new StoryArea();
     private final ListView<String> inventoryView = new ListView<>();
     private final ListView<String> questsView = new ListView<>();
     private final TextField inputField = new TextField();
     private final Button sendButton = new Button("Send");
+    private final Button saveButton = new Button("Save");
+    private final Button loadButton = new Button("Load");
 
     /**
      * Creates the main window with a fresh game state and engine.
@@ -75,14 +85,30 @@ public final class MainWindow {
     /**
      * Builds the title banner at the top of the window.
      */
-    private VBox createBanner() {
+    private Node createBanner() {
         Label title = new Label("\u2694 AI RPG");
         title.getStyleClass().add("banner-title");
 
         Label subtitle = new Label("A fantasy text adventure");
         subtitle.getStyleClass().add("banner-subtitle");
 
-        VBox banner = new VBox(title, subtitle);
+        VBox titleBox = new VBox(title, subtitle);
+        titleBox.setAlignment(Pos.CENTER);
+
+        saveButton.getStyleClass().addAll("send-button", "banner-button");
+        saveButton.setTooltip(new Tooltip("Save the current game"));
+        saveButton.setOnAction(e -> saveGame());
+
+        loadButton.getStyleClass().addAll("send-button", "banner-button");
+        loadButton.setTooltip(new Tooltip("Load the saved game"));
+        loadButton.setOnAction(e -> loadGame());
+
+        HBox actions = new HBox(8, saveButton, loadButton);
+        actions.getStyleClass().add("banner-actions");
+
+        BorderPane banner = new BorderPane();
+        banner.setCenter(titleBox);
+        banner.setRight(actions);
         banner.getStyleClass().add("banner");
         return banner;
     }
@@ -179,5 +205,41 @@ public final class MainWindow {
     private void refreshStory() {
         storyArea.clear();
         engine.getState().getStoryLog().forEach(storyArea::appendLine);
+    }
+
+    /**
+     * Saves the current game state to disk.
+     */
+    private void saveGame() {
+        try {
+            saveManager.saveGame(engine.getState(), DEFAULT_SAVE);
+            showAlert(Alert.AlertType.INFORMATION, "Game Saved",
+                    "Game saved to " + saveManager.getSaveFile());
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Save Failed", e.getMessage());
+        }
+    }
+
+    /**
+     * Loads the saved game state from disk and refreshes the view.
+     */
+    private void loadGame() {
+        try {
+            GameState loaded = saveManager.loadGame(DEFAULT_SAVE);
+            engine.loadState(loaded);
+            refreshStory();
+            showAlert(Alert.AlertType.INFORMATION, "Game Loaded",
+                    "Your saved game has been loaded.");
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Load Failed", e.getMessage());
+        }
+    }
+
+    private static void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

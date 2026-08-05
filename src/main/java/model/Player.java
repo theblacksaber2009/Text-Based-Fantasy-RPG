@@ -65,6 +65,10 @@ public final class Player {
         return maxHealth;
     }
 
+    public void setMaxHealth(int maxHealth) {
+        this.maxHealth.set(maxHealth);
+    }
+
     public int getGold() {
         return gold.get();
     }

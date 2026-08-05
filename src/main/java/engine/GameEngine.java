@@ -3,6 +3,7 @@ package engine;
 import java.util.List;
 
 import model.GameState;
+import model.Player;
 
 /**
  * The game logic controller.
@@ -61,6 +62,27 @@ public final class GameEngine {
         String who = state.getPlayer().getName();
         String location = state.getPlayer().getLocation();
         state.addStoryLine(who + " attempts: \"" + action + "\" in " + location + ".");
+    }
+
+    /**
+     * Replaces the current game state contents with a loaded state.
+     *
+     * <p>The existing model objects are mutated in place rather than swapped
+     * out, so any UI bound to their properties and lists updates automatically.</p>
+     *
+     * @param loaded the game state to apply
+     */
+    public void loadState(GameState loaded) {
+        Player current = state.getPlayer();
+        Player incoming = loaded.getPlayer();
+
+        current.setHealth(incoming.getHealth());
+        current.setMaxHealth(incoming.getMaxHealth());
+        current.setGold(incoming.getGold());
+        current.setLocation(incoming.getLocation());
+        current.getInventory().setAll(incoming.getInventory());
+        current.getQuests().setAll(incoming.getQuests());
+        state.getStoryLog().setAll(loaded.getStoryLog());
     }
 
     /**
