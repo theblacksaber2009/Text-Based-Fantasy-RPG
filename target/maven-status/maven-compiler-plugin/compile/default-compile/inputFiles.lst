@@ -7,6 +7,7 @@ C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIResponse.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\AIResponseParser.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\GameChanges.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\GameEngine.java
+C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\GameView.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\PromptBuilder.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\engine\SaveManager.java
 C:\Users\anaki\Documents\AI-RPG\src\main\java\model\GameState.java

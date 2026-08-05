@@ -1,10 +1,9 @@
 package app;
 
 import java.io.IOException;
-import java.nio.file.Path;
 
 import engine.GameEngine;
-import engine.SaveManager;
+import engine.GameView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -34,13 +33,11 @@ import ui.StoryArea;
  *
  * <p>All appearance comes from {@code /ui/style.css}; no inline styling.</p>
  */
-public final class MainWindow {
+public final class MainWindow implements GameView {
 
     private static final Insets SIDE_PADDING = new Insets(12);
-    private static final String DEFAULT_SAVE = "save.json";
 
     private final GameEngine engine;
-    private final SaveManager saveManager = new SaveManager();
     private final StoryArea storyArea = new StoryArea();
     private final ListView<String> inventoryView = new ListView<>();
     private final ListView<String> questsView = new ListView<>();
@@ -53,7 +50,7 @@ public final class MainWindow {
      * Creates the main window with a fresh game state and engine.
      */
     public MainWindow() {
-        engine = new GameEngine(new GameState());
+        engine = new GameEngine(new GameState(), this);
     }
 
     /**
@@ -64,6 +61,7 @@ public final class MainWindow {
     public void show(Stage stage) {
         stage.setTitle("AI RPG");
         stage.setScene(createScene());
+        stage.setOnCloseRequest(e -> engine.shutdown());
         refreshStory();
         stage.show();
     }
@@ -189,14 +187,13 @@ public final class MainWindow {
     }
 
     /**
-     * Sends the current input to the engine and refreshes the story area.
+     * Sends the current input to the engine. The engine refreshes the view
+     * when the story changes.
      */
     private void sendAction() {
         String input = inputField.getText();
         inputField.clear();
-
         engine.processAction(input);
-        refreshStory();
     }
 
     /**
@@ -212,9 +209,9 @@ public final class MainWindow {
      */
     private void saveGame() {
         try {
-            saveManager.saveGame(engine.getState(), DEFAULT_SAVE);
+            engine.saveGame();
             showAlert(Alert.AlertType.INFORMATION, "Game Saved",
-                    "Game saved to " + saveManager.getSaveFile());
+                    "Game saved to " + engine.getSavePath());
         } catch (IOException e) {
             showAlert(Alert.AlertType.ERROR, "Save Failed", e.getMessage());
         }
@@ -225,14 +222,22 @@ public final class MainWindow {
      */
     private void loadGame() {
         try {
-            GameState loaded = saveManager.loadGame(DEFAULT_SAVE);
-            engine.loadState(loaded);
-            refreshStory();
+            engine.loadGame();
             showAlert(Alert.AlertType.INFORMATION, "Game Loaded",
                     "Your saved game has been loaded.");
         } catch (IOException e) {
             showAlert(Alert.AlertType.ERROR, "Load Failed", e.getMessage());
         }
+    }
+
+    @Override
+    public void onStoryUpdated() {
+        refreshStory();
+    }
+
+    @Override
+    public void onError(String message) {
+        showAlert(Alert.AlertType.ERROR, "Error", message);
     }
 
     private static void showAlert(Alert.AlertType type, String title, String message) {

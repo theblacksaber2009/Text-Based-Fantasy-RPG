@@ -19,7 +19,7 @@ public final class Config {
 
     private static final String CONFIG_FILE = "/config.properties";
 
-    private static final String DEFAULT_MODEL = "nvidia/llama-3.1-nemotron-nano-8b-v1";
+    private static final String DEFAULT_MODEL = "meta/llama-3.1-8b-instruct";
     private static final double DEFAULT_TEMPERATURE = 0.7;
     private static final int DEFAULT_MAX_TOKENS = 512;
 
