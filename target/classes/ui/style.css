@@ -1,0 +1,200 @@
+/* ============================================================
+   AI Dungeon - dark fantasy / medieval RPG theme
+   ============================================================ */
+
+.root {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-background-color: #17120d;
+}
+
+.root-pane {
+    -fx-background-color: linear-gradient(to bottom, #1c1510, #140f0b);
+}
+
+/* ---------- Top banner ---------- */
+
+.banner {
+    -fx-alignment: center;
+    -fx-padding: 14 20 14 20;
+    -fx-spacing: 2;
+    -fx-background-color: linear-gradient(to right, #241b11, #2e2216, #241b11);
+    -fx-border-color: transparent transparent #6b5b2e transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.banner-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d9b64a;
+}
+
+.banner-subtitle {
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+    -fx-text-fill: #b8a478;
+}
+
+/* ---------- Generic panels ---------- */
+
+.panel {
+    -fx-background-color: rgba(28, 22, 15, 0.92);
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+    -fx-border-color: #6b5b2e;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-padding: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 12, 0.2, 0, 3);
+}
+
+.section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #d9b64a;
+    -fx-border-color: transparent transparent #4a3d22 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 6 0;
+}
+
+/* ---------- Side panel ---------- */
+
+.side-panel {
+    -fx-padding: 12;
+    -fx-spacing: 12;
+}
+
+/* ---------- Character stats ---------- */
+
+.character-panel {
+    -fx-spacing: 4;
+}
+
+.stat-row {
+    -fx-spacing: 6;
+    -fx-padding: 4 0 4 0;
+}
+
+.stat-icon {
+    -fx-font-size: 14px;
+}
+
+.stat-caption {
+    -fx-text-fill: #b8a478;
+    -fx-font-size: 13px;
+}
+
+.stat-value {
+    -fx-text-fill: #f5ecd7;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Parchment lists (Inventory & Quests) ---------- */
+
+.parchment-list {
+    -fx-background-color: linear-gradient(to bottom, #d9c9a3, #c4b183);
+    -fx-control-inner-background: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: #8a743f;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0.2, 0, 2);
+}
+
+.parchment-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #33250f;
+    -fx-font-size: 13px;
+    -fx-padding: 6 8 6 8;
+}
+
+.parchment-list .list-cell:filled:hover {
+    -fx-background-color: #c8b688;
+}
+
+.parchment-list .list-cell:selected {
+    -fx-background-color: #8a743f;
+    -fx-text-fill: #f5ecd7;
+}
+
+/* ---------- Story area ---------- */
+
+.story-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.story-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.story-area {
+    -fx-background-color: #0e0a06;
+    -fx-control-inner-background: #0e0a06;
+    -fx-background-radius: 8;
+    -fx-border-color: #6b5b2e;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-text-fill: #efe4c8;
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 14px;
+    -fx-highlight-fill: #6b5b2e;
+    -fx-highlight-text-fill: #ffffff;
+    -fx-padding: 8;
+}
+
+.story-area .content {
+    -fx-background-color: #0e0a06;
+    -fx-background-radius: 8;
+}
+
+/* ---------- Input bar ---------- */
+
+.input-bar {
+    -fx-padding: 12;
+    -fx-spacing: 10;
+    -fx-background-color: linear-gradient(to right, #1c1510, #241b11);
+    -fx-border-color: #4a3d22 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.story-input {
+    -fx-background-color: #241c12;
+    -fx-background-radius: 18;
+    -fx-border-color: #6b5b2e;
+    -fx-border-radius: 18;
+    -fx-border-width: 1.5;
+    -fx-text-fill: #f5ecd7;
+    -fx-prompt-text-fill: #8a7a55;
+    -fx-font-size: 14px;
+    -fx-padding: 8 14 8 14;
+    -fx-focus-color: #d9b64a;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ---------- Send button ---------- */
+
+.send-button {
+    -fx-background-color: linear-gradient(to bottom, #c9a53f, #8f6f1f);
+    -fx-background-radius: 18;
+    -fx-border-color: #d9b64a;
+    -fx-border-radius: 18;
+    -fx-border-width: 1;
+    -fx-text-fill: #261a06;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-padding: 8 24 8 24;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 6, 0.2, 0, 2);
+}
+
+.send-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #e0c056, #c9a53f);
+}
+
+.send-button:pressed {
+    -fx-background-color: #7d6019;
+    -fx-translate-y: 1;
+}

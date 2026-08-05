@@ -8,6 +8,8 @@ import javafx.scene.control.TextArea;
  *
  * <p>This is a "View" component: it only renders {@code String} content and
  * exposes an {@link #appendLine(String)} method for the controller to call.</p>
+ *
+ * <p>All appearance is defined in {@code /ui/style.css}; no inline styling.</p>
  */
 public final class StoryArea {
 
@@ -20,6 +22,7 @@ public final class StoryArea {
         textArea.setEditable(false);
         textArea.setWrapText(true);
         textArea.setPromptText("The story will unfold here...");
+        textArea.getStyleClass().add("story-area");
     }
 
     /**
@@ -48,7 +51,7 @@ public final class StoryArea {
         ScrollPane scrollPane = new ScrollPane(textArea);
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
-        scrollPane.setStyle("-fx-background-color: transparent;");
+        scrollPane.getStyleClass().add("story-scroll");
         return scrollPane;
     }
 }

@@ -1,56 +1,68 @@
 package ui;
 
 import javafx.beans.binding.Bindings;
-import javafx.geometry.Insets;
+import javafx.beans.binding.StringExpression;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 import model.Player;
 
 /**
- * A status bar showing the player's health, gold, and location.
+ * A character panel showing the player's health, gold, and location.
  *
  * <p>The labels are bound to the player's observable properties so they update
- * automatically whenever the model changes.</p>
+ * automatically whenever the model changes. All appearance is defined in
+ * {@code /ui/style.css}; no inline styling.</p>
  */
 public final class StatusBar {
 
-    private final HBox bar = new HBox(24);
+    private final VBox panel = new VBox();
 
     /**
-     * Creates the status bar for the given player.
+     * Creates the character panel for the given player.
      *
      * @param player the player whose stats are displayed
      */
     public StatusBar(Player player) {
-        Label health = statLabel("Health");
-        health.textProperty().bind(Bindings.concat(
-                "Health: ", player.healthProperty().asString(),
-                " / ", player.maxHealthProperty().asString()));
+        panel.getStyleClass().add("character-panel");
 
-        Label gold = statLabel("Gold");
-        gold.textProperty().bind(Bindings.concat("Gold: ", player.goldProperty().asString()));
+        StringExpression healthValue = Bindings.concat(
+                player.healthProperty().asString(),
+                " / ", player.maxHealthProperty().asString());
 
-        Label location = statLabel("Location");
-        location.textProperty().bind(Bindings.concat("Location: ", player.locationProperty()));
+        StringExpression goldValue = Bindings.concat(player.goldProperty().asString());
 
-        bar.getChildren().addAll(health, gold, location);
-        bar.setPadding(new Insets(8));
-        bar.setStyle("-fx-background-color: #2d2d2d;");
+        StringExpression locationValue = player.locationProperty();
+
+        panel.getChildren().addAll(
+                statRow("\u2764\uFE0F", "Health", healthValue),
+                statRow("\uD83E\uDE99", "Gold", goldValue),
+                statRow("\uD83D\uDDFA", "Location", locationValue));
     }
 
-    private static Label statLabel(String caption) {
-        Label label = new Label(caption + ": ");
-        label.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
-        return label;
+    private static HBox statRow(String icon, String caption, StringExpression value) {
+        Label iconLabel = new Label(icon);
+        iconLabel.getStyleClass().add("stat-icon");
+
+        Label captionLabel = new Label(caption);
+        captionLabel.getStyleClass().add("stat-caption");
+
+        Label valueLabel = new Label();
+        valueLabel.getStyleClass().add("stat-value");
+        valueLabel.textProperty().bind(value);
+
+        HBox row = new HBox(iconLabel, captionLabel, valueLabel);
+        row.getStyleClass().add("stat-row");
+        return row;
     }
 
     /**
-     * Returns the status bar node.
+     * Returns the character panel node.
      *
-     * @return the status bar
+     * @return the character panel
      */
-    public HBox getNode() {
-        return bar;
+    public VBox getNode() {
+        return panel;
     }
 }

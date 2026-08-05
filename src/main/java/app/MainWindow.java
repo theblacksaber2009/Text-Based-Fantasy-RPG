@@ -2,6 +2,7 @@ package app;
 
 import engine.GameEngine;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -24,8 +25,12 @@ import ui.StoryArea;
  * <p>This class wires the model, the engine, and the view components together.
  * It is the "View" orchestration layer and deliberately contains no game logic
  * itself - all logic lives in {@link GameEngine}.</p>
+ *
+ * <p>All appearance comes from {@code /ui/style.css}; no inline styling.</p>
  */
 public final class MainWindow {
+
+    private static final Insets SIDE_PADDING = new Insets(12);
 
     private final GameEngine engine;
     private final StoryArea storyArea = new StoryArea();
@@ -56,44 +61,68 @@ public final class MainWindow {
 
     private Scene createScene() {
         BorderPane root = new BorderPane();
+        root.getStyleClass().add("root-pane");
 
-        root.setTop(new StatusBar(engine.getState().getPlayer()).getNode());
-        root.setCenter(createStoryCenter());
+        root.setTop(createBanner());
+        root.setCenter(createStoryPanel());
         root.setLeft(createSidePanel());
         root.setBottom(createInputBar());
 
-        Scene scene = new Scene(root, 900, 600);
-        scene.getStylesheets().add(getClass().getResource("/ui/dark.css").toExternalForm());
+        Scene scene = new Scene(root, 1000, 640);
+        scene.getStylesheets().add(getClass().getResource("/ui/style.css").toExternalForm());
         return scene;
     }
 
     /**
-     * Wraps the story area so it fills the center of the window.
+     * Builds the title banner at the top of the window.
      */
-    private VBox createStoryCenter() {
-        ScrollPane scrollPane = storyArea.asScrollPane();
-        VBox box = new VBox(scrollPane);
-        VBox.setVgrow(scrollPane, Priority.ALWAYS);
-        box.setPadding(new Insets(10));
-        return box;
+    private VBox createBanner() {
+        Label title = new Label("\u2694 AI DUNGEON");
+        title.getStyleClass().add("banner-title");
+
+        Label subtitle = new Label("A fantasy text adventure");
+        subtitle.getStyleClass().add("banner-subtitle");
+
+        VBox banner = new VBox(title, subtitle);
+        banner.getStyleClass().add("banner");
+        return banner;
     }
 
     /**
-     * Builds the left panel containing the inventory and quest lists.
+     * Builds the central story panel.
+     */
+    private VBox createStoryPanel() {
+        ScrollPane scrollPane = storyArea.asScrollPane();
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+
+        VBox panel = titledPanel("\u2694 Story", scrollPane);
+        VBox.setVgrow(panel, Priority.ALWAYS);
+        panel.setPadding(SIDE_PADDING);
+        return panel;
+    }
+
+    /**
+     * Builds the left panel containing the character stats, inventory, and
+     * quest lists.
      */
     private VBox createSidePanel() {
         inventoryView.setItems(engine.getState().getPlayer().getInventory());
         questsView.setItems(engine.getState().getPlayer().getQuests());
-
-        VBox inventoryBox = new VBox(new Label("Inventory"), inventoryView);
-        VBox questsBox = new VBox(new Label("Quests"), questsView);
+        inventoryView.getStyleClass().add("parchment-list");
+        questsView.getStyleClass().add("parchment-list");
 
         VBox.setVgrow(inventoryView, Priority.ALWAYS);
         VBox.setVgrow(questsView, Priority.ALWAYS);
 
-        VBox panel = new VBox(10, inventoryBox, questsBox);
-        panel.setPadding(new Insets(10));
-        panel.setPrefWidth(200);
+        VBox characterBox = titledPanel("\uD83D\uDEE1 Character",
+                new StatusBar(engine.getState().getPlayer()).getNode());
+        VBox inventoryBox = titledPanel("\uD83C\uDF92 Inventory", inventoryView);
+        VBox questsBox = titledPanel("\uD83D\uDCDC Quests", questsView);
+
+        VBox panel = new VBox(12, characterBox, inventoryBox, questsBox);
+        panel.setPadding(SIDE_PADDING);
+        panel.setPrefWidth(280);
+        panel.getStyleClass().add("side-panel");
         return panel;
     }
 
@@ -103,16 +132,34 @@ public final class MainWindow {
      */
     private HBox createInputBar() {
         inputField.setPromptText("What do you do?");
+        inputField.getStyleClass().add("story-input");
         inputField.setOnAction(e -> sendAction());
 
+        sendButton.getStyleClass().add("send-button");
         sendButton.setOnAction(e -> sendAction());
         sendButton.setDefaultButton(true);
 
         HBox.setHgrow(inputField, Priority.ALWAYS);
 
-        HBox bar = new HBox(8, inputField, sendButton);
-        bar.setPadding(new Insets(10));
+        HBox bar = new HBox(10, inputField, sendButton);
+        bar.getStyleClass().add("input-bar");
         return bar;
+    }
+
+    /**
+     * Wraps content in a titled panel with a section header.
+     *
+     * @param title   the section title
+     * @param content the section content
+     * @return the titled panel
+     */
+    private static VBox titledPanel(String title, Node content) {
+        Label titleLabel = new Label(title);
+        titleLabel.getStyleClass().add("section-title");
+
+        VBox box = new VBox(8, titleLabel, content);
+        box.getStyleClass().add("panel");
+        return box;
     }
 
     /**
