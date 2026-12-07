@@ -1,7 +1,6 @@
 package engine;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -16,16 +15,17 @@ import model.Player;
  * The game logic controller.
  *
  * <p>In MVC terms this is the "Controller": it receives player input, builds
- * and sends prompts, parses and applies AI responses, saves the game, and
- * notifies the view. The GUI communicates only with this class.</p>
+ * and sends prompts, parses and applies AI responses, and notifies the view.
+ * The GUI communicates only with this class.</p>
+ *
+ * <p>Persistence is delegated entirely to {@link SaveManager}; the engine
+ * merely triggers an auto-save after each successful turn.</p>
  *
  * <p>The potentially slow network work runs on a background thread; all changes
  * to the {@link GameState} model and all view callbacks happen on the JavaFX
  * Application Thread.</p>
  */
 public final class GameEngine {
-
-    private static final String SAVE_FILE = "save.json";
 
     private static final List<String> OPENING_NARRATIVE = List.of(
             "You wake to the smell of woodsmoke. The innkeeper nods as you rise.",
@@ -36,7 +36,7 @@ public final class GameEngine {
     private final GameState state;
     private final GameView view;
     private final PromptBuilder promptBuilder = new PromptBuilder();
-    private final SaveManager saveManager = new SaveManager();
+    private final SaveManager saveManager;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private AIClient aiClient;
@@ -47,7 +47,7 @@ public final class GameEngine {
      * @param state the game state to drive
      */
     public GameEngine(GameState state) {
-        this(state, null);
+        this(state, new SaveManager(state), null);
     }
 
     /**
@@ -57,7 +57,19 @@ public final class GameEngine {
      * @param view  the view to notify when the game changes, or {@code null}
      */
     public GameEngine(GameState state, GameView view) {
+        this(state, new SaveManager(state), view);
+    }
+
+    /**
+     * Creates an engine for the given state, save manager, and view.
+     *
+     * @param state       the game state to drive
+     * @param saveManager the manager responsible for persisting the state
+     * @param view        the view to notify when the game changes, or {@code null}
+     */
+    public GameEngine(GameState state, SaveManager saveManager, GameView view) {
         this.state = state;
+        this.saveManager = saveManager;
         this.view = view;
         OPENING_NARRATIVE.forEach(state::addStoryLine);
     }
@@ -150,41 +162,17 @@ public final class GameEngine {
     }
 
     /**
-     * Saves the current game state to the default save file.
+     * Auto-saves the current game state after a successful turn.
      *
-     * @throws IOException if the file cannot be written
+     * <p>The actual persistence is handled by {@link SaveManager}; this method
+     * only decides <em>when</em> to save and surfaces failures to the view.</p>
      */
-    public void saveGame() throws IOException {
-        saveManager.saveGame(state, SAVE_FILE);
-    }
-
     private void autoSave() {
         try {
-            saveGame();
+            saveManager.saveCurrent();
         } catch (IOException e) {
             notifyError("Auto-save failed: " + e.getMessage());
         }
-    }
-
-    /**
-     * Loads the default save file, applies it to the live model, and refreshes
-     * the view.
-     *
-     * @throws IOException if the file cannot be read
-     */
-    public void loadGame() throws IOException {
-        GameState loaded = saveManager.loadGame(SAVE_FILE);
-        loadState(loaded);
-        notifyStoryUpdated();
-    }
-
-    /**
-     * Returns the path of the default save file (for display purposes).
-     *
-     * @return the save file path
-     */
-    public Path getSavePath() {
-        return saveManager.getSaveFile();
     }
 
     /**

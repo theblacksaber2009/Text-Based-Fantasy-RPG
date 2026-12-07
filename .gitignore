@@ -1,0 +1,16 @@
+# Build output
+target/
+*.class
+
+# Runtime data
+saves/
+
+# Local configuration (contains secrets) - use config.properties.example as a template
+config.properties
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

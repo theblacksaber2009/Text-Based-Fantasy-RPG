@@ -1,12 +1,13 @@
-# NVIDIA NIM API configuration
+# NVIDIA NIM API configuration (example)
 #
-# Fill in your API key below. Never commit a real key to source control.
+# Copy this file to config.properties and fill in your API key.
+# Never commit a real key to source control.
 # Alternatively, set the environment variable NVIDIA_API_KEY, which takes
 # precedence over this file.
 #
 # All values here are loaded by the Config class (config/Config.java).
 
-nvidia.api.key=REDACTED
+nvidia.api.key=
 
 # Model used for chat completions.
 nvidia.model=meta/llama-3.1-8b-instruct

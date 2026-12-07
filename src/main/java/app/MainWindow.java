@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import engine.GameEngine;
 import engine.GameView;
+import engine.SaveManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -37,7 +38,9 @@ public final class MainWindow implements GameView {
 
     private static final Insets SIDE_PADDING = new Insets(12);
 
-    private final GameEngine engine;
+    private final GameState state = new GameState();
+    private final SaveManager saveManager = new SaveManager(state);
+    private final GameEngine engine = new GameEngine(state, saveManager, this);
     private final StoryArea storyArea = new StoryArea();
     private final ListView<String> inventoryView = new ListView<>();
     private final ListView<String> questsView = new ListView<>();
@@ -50,7 +53,6 @@ public final class MainWindow implements GameView {
      * Creates the main window with a fresh game state and engine.
      */
     public MainWindow() {
-        engine = new GameEngine(new GameState(), this);
     }
 
     /**
@@ -205,24 +207,27 @@ public final class MainWindow implements GameView {
     }
 
     /**
-     * Saves the current game state to disk.
+     * Saves the current game state to disk via the save manager.
      */
     private void saveGame() {
         try {
-            engine.saveGame();
+            saveManager.saveCurrent();
             showAlert(Alert.AlertType.INFORMATION, "Game Saved",
-                    "Game saved to " + engine.getSavePath());
+                    "Game saved to " + saveManager.getSaveFile());
         } catch (IOException e) {
             showAlert(Alert.AlertType.ERROR, "Save Failed", e.getMessage());
         }
     }
 
     /**
-     * Loads the saved game state from disk and refreshes the view.
+     * Loads the saved game state from disk, applies it to the live model, and
+     * refreshes the view.
      */
     private void loadGame() {
         try {
-            engine.loadGame();
+            GameState loaded = saveManager.loadCurrent();
+            engine.loadState(loaded);
+            refreshStory();
             showAlert(Alert.AlertType.INFORMATION, "Game Loaded",
                     "Your saved game has been loaded.");
         } catch (IOException e) {

@@ -20,6 +20,10 @@ import model.Player;
 /**
  * Persists and restores a {@link GameState} as JSON using Gson.
  *
+ * <p>This class owns all save logic: it knows where files live, how to
+ * serialize and deserialize, and how to start a fresh game. It is used by the
+ * engine for auto-saving after each turn and by the UI for manual save/load.</p>
+ *
  * <p>Serialization builds plain JSON objects instead of letting Gson reflect
  * over JavaFX properties, so the saved files are stable and human-readable.
  * Save files are written under a {@code saves} directory in the working
@@ -29,23 +33,60 @@ public final class SaveManager {
 
     private static final String DEFAULT_FILE = "save.json";
 
+    private final GameState state;
     private final Path saveDirectory;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     /**
-     * Creates a save manager that stores files under {@code <working dir>/saves}.
+     * Creates a save manager for the given game state that stores files under
+     * {@code <working dir>/saves}.
+     *
+     * @param state the current game state to persist
      */
-    public SaveManager() {
-        this(Path.of(System.getProperty("user.dir"), "saves"));
+    public SaveManager(GameState state) {
+        this(state, Path.of(System.getProperty("user.dir"), "saves"));
     }
 
     /**
-     * Creates a save manager that stores files in the given directory.
+     * Creates a save manager for the given game state that stores files in the
+     * given directory.
      *
+     * @param state         the current game state to persist
      * @param saveDirectory the directory to store save files in
      */
-    public SaveManager(Path saveDirectory) {
+    public SaveManager(GameState state, Path saveDirectory) {
+        this.state = state;
         this.saveDirectory = saveDirectory;
+    }
+
+    /**
+     * Saves the current game state to the default save file.
+     *
+     * @throws IOException if the file cannot be written
+     */
+    public void saveCurrent() throws IOException {
+        Files.createDirectories(saveDirectory);
+        Files.writeString(getSaveFile(), toJson(state), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Loads the game state from the default save file.
+     *
+     * @return the loaded game state
+     * @throws IOException if the file cannot be read
+     */
+    public GameState loadCurrent() throws IOException {
+        String json = Files.readString(getSaveFile(), StandardCharsets.UTF_8);
+        return fromJson(json);
+    }
+
+    /**
+     * Creates a fresh game state for starting a new game.
+     *
+     * @return a brand-new game state
+     */
+    public GameState createNewGame() {
+        return new GameState();
     }
 
     /**
@@ -54,41 +95,7 @@ public final class SaveManager {
      * @return the default save file path
      */
     public Path getSaveFile() {
-        return getSaveFile(DEFAULT_FILE);
-    }
-
-    /**
-     * Returns the path of the named save file.
-     *
-     * @param fileName the file name
-     * @return the save file path
-     */
-    public Path getSaveFile(String fileName) {
-        return saveDirectory.resolve(fileName);
-    }
-
-    /**
-     * Writes the given game state to a JSON save file.
-     *
-     * @param state    the game state to save
-     * @param fileName the file name to write to
-     * @throws IOException if the file cannot be written
-     */
-    public void saveGame(GameState state, String fileName) throws IOException {
-        Files.createDirectories(saveDirectory);
-        Files.writeString(getSaveFile(fileName), toJson(state), StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Reads a game state from a JSON save file.
-     *
-     * @param fileName the file name to read from
-     * @return the loaded game state
-     * @throws IOException if the file cannot be read
-     */
-    public GameState loadGame(String fileName) throws IOException {
-        String json = Files.readString(getSaveFile(fileName), StandardCharsets.UTF_8);
-        return fromJson(json);
+        return saveDirectory.resolve(DEFAULT_FILE);
     }
 
     private String toJson(GameState state) {

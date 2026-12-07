@@ -31,7 +31,7 @@ public final class StoryArea {
      * @param line the line to append
      */
     public void appendLine(String line) {
-        textArea.appendText(line + System.lineSeparator());
+        textArea.appendText(line + System.lineSeparator() + System.lineSeparator());
         textArea.positionCaret(textArea.getLength());
     }
 
